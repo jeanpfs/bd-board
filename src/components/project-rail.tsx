@@ -39,7 +39,7 @@ import { PROJECTS_REFETCH_MS } from '@/lib/polling'
 
 import { getStoredIdentity, setStoredIdentity } from '@/lib/identity'
 import {
-  getStoredSidebarCollapsed,
+  initialSidebarCollapsed,
   setStoredSidebarCollapsed,
 } from '@/lib/sidebar-collapse'
 import { ViewEditor, useSavedViews } from '@/components/view-editor'
@@ -247,7 +247,7 @@ export function ProjectRail() {
 
   const [collapsed, setCollapsed] = useState(false)
   useEffect(() => {
-    setCollapsed(getStoredSidebarCollapsed())
+    setCollapsed(initialSidebarCollapsed())
   }, [])
 
   function toggleCollapsed() {
