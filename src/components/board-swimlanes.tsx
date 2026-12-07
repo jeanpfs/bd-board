@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import {
   DndContext,
   DragOverlay,
@@ -101,7 +101,7 @@ function LaneCell({
     <div
       ref={setNodeRef}
       className={cn(
-        'flex min-h-19 min-w-0 flex-col gap-2 rounded-[10px] bg-canvas p-2 ring-1 ring-inset ring-white/5 transition-colors',
+        'flex min-h-19 w-full shrink-0 snap-start flex-col gap-2 rounded-[10px] bg-canvas p-2 ring-1 ring-inset ring-white/5 transition-colors md:w-auto md:min-w-0 md:shrink',
         (isOver || highlighted) && 'bg-primary/5 ring-primary/30',
       )}
     >
@@ -116,6 +116,49 @@ function LaneCell({
         </span>
       ) : null}
     </div>
+  )
+}
+
+/**
+ * Below md a lane's columns are one sideways-scrolling row. An element inside
+ * that scroller cannot stick to the board's vertical scroller, so the status
+ * headers live in their own row above it (sticky under the lane header, which
+ * is h-9) and follow the row's scrollLeft. From md the row is a plain grid.
+ */
+function SwipeRow({
+  byColumn,
+  children,
+}: {
+  byColumn: Record<BeadColumn, Bead[]>
+  children: ReactNode
+}) {
+  const headersRef = useRef<HTMLDivElement>(null)
+  return (
+    <>
+      <div
+        ref={headersRef}
+        className="sticky top-9 z-[9] flex gap-3 overflow-hidden bg-background md:hidden"
+      >
+        {COLUMN_KEYS.map((key) => (
+          <StatusColumnHeader
+            key={key}
+            column={key}
+            label={COLUMN_LABEL[key]}
+            count={byColumn[key].length}
+            className="w-full shrink-0"
+          />
+        ))}
+      </div>
+      <div
+        onScroll={(e) => {
+          if (headersRef.current)
+            headersRef.current.scrollLeft = e.currentTarget.scrollLeft
+        }}
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto md:grid md:grid-cols-2 md:overflow-visible xl:grid-cols-4"
+      >
+        {children}
+      </div>
+    </>
   )
 }
 
@@ -185,7 +228,7 @@ function SwimLane({
 
   return (
     <section className="flex flex-col gap-2">
-      <header className="flex items-center gap-2 rounded-[8px] bg-canvas py-1.5 pr-2.5 pl-1.5 ring-1 ring-inset ring-border">
+      <header className="sticky top-0 z-10 flex h-9 items-center gap-2 rounded-[8px] bg-canvas pr-2.5 pl-1.5 ring-1 ring-inset ring-border md:static">
         <Button
           variant="ghost"
           size="icon-xs"
@@ -204,7 +247,7 @@ function SwimLane({
           <Button
             variant="link"
             onClick={() => onOpen(epic)}
-            className="h-auto min-w-0 gap-2 p-0"
+            className="h-auto min-w-0 shrink gap-2 p-0"
           >
             <Layers
               className="size-3.5 shrink-0 text-primary-text"
@@ -247,7 +290,7 @@ function SwimLane({
             setOverColumn(null)
           }}
         >
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+          <SwipeRow byColumn={byColumn}>
             {COLUMN_KEYS.map((key) => (
               <LaneCell
                 key={key}
@@ -262,7 +305,7 @@ function SwimLane({
                 }
               />
             ))}
-          </div>
+          </SwipeRow>
           {/* No drop animation: the card is already in its new column (optimistic), so flying the
               overlay back to where the card was picked up only looked like the move failed. */}
           <DragOverlay dropAnimation={null}>
@@ -400,7 +443,7 @@ export function BoardSwimlanes({
   // Both grids reserve the same scrollbar gutter to keep the columns aligned.
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="grid grid-cols-1 gap-3 overflow-hidden pt-3 pb-2.5 [scrollbar-gutter:stable] md:grid-cols-2 xl:grid-cols-4">
+      <div className="hidden grid-cols-1 gap-3 overflow-hidden pt-3 pb-2.5 [scrollbar-gutter:stable] md:grid md:grid-cols-2 xl:grid-cols-4">
         {COLUMN_KEYS.map((key) => (
           <StatusColumnHeader
             key={key}

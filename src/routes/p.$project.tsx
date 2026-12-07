@@ -855,7 +855,7 @@ function BoardPage() {
             setOverColumn(null)
           }}
         >
-          <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 pt-2 pb-1 md:grid-cols-2 xl:grid-cols-4">
+          <div className="flex min-h-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto pt-2 pb-1 md:grid md:grid-cols-2 md:overflow-visible xl:grid-cols-4">
             {COLUMNS.map((c) => (
               <KanbanColumn
                 key={c.key}
