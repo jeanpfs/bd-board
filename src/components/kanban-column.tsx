@@ -41,7 +41,10 @@ export function KanbanColumn({
   const ids = useMemo(() => visible.map((b) => b.id), [visible])
 
   return (
-    <div data-column={column} className="flex h-full min-h-0 min-w-0 flex-col">
+    <div
+      data-column={column}
+      className="flex h-full min-h-0 w-full shrink-0 snap-start flex-col md:w-auto md:min-w-0 md:shrink"
+    >
       <StatusColumnHeader
         column={column}
         label={label}

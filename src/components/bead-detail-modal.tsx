@@ -887,11 +887,11 @@ export function BeadDetailModal({
       >
         <DialogContent
           data-bead-detail=""
-          className="grid max-h-[86vh] w-[94vw] max-w-3xl grid-cols-1 grid-rows-[minmax(0,1fr)] gap-0 overflow-hidden rounded-[14px] bg-background p-0 shadow-pop sm:max-w-3xl lg:max-w-[1080px] lg:grid-cols-[minmax(0,1fr)_268px]"
+          className="grid max-h-[86vh] w-[94vw] max-w-3xl grid-cols-1 gap-0 overflow-y-auto rounded-[14px] bg-background p-0 shadow-pop sm:max-w-3xl lg:max-w-[1080px] lg:grid-cols-[minmax(0,1fr)_268px] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden"
         >
           {bead ? (
             <>
-              <div className="flex min-h-0 min-w-0 flex-col">
+              <div className="flex min-w-0 flex-col lg:min-h-0">
                 <DialogHeader className="space-y-0 border-b border-border bg-canvas px-[22px] pt-4 pb-3.5 text-left">
                   <div className="flex flex-wrap items-center gap-1.5 pr-16">
                     <span className="font-mono text-xs text-muted-foreground">
@@ -975,7 +975,7 @@ export function BeadDetailModal({
                   ) : null}
                 </DialogHeader>
 
-                <div className="min-h-0 flex-1 overflow-y-auto px-[22px] py-[22px]">
+                <div className="px-[22px] py-[22px] lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
                   <div className="flex flex-col gap-[26px]">
                     {isEpic(bead) || childBeads.length > 0 ? (
                       <section>
@@ -1171,7 +1171,7 @@ export function BeadDetailModal({
                 </div>
               </div>
 
-              <div className="flex min-h-0 flex-col overflow-y-auto border-t border-border bg-sidebar p-[18px] lg:border-t-0 lg:border-l">
+              <div className="flex flex-col border-t border-border bg-sidebar p-[18px] lg:min-h-0 lg:overflow-y-auto lg:border-t-0 lg:border-l">
                 <MetaField label="Status">
                   <Select
                     open={statusOpen}
