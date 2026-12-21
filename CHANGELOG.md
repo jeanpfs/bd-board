@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- On phones (below the `md` breakpoint) the epics, priority and status views swipe sideways between status columns, the lane and status headers stay at the top while cards scroll, the sidebar starts collapsed until you choose, and a ticket's detail card scrolls as one piece. Nothing changes from `md` up.
+
 ## [0.2.0] - 2026-11-12
 
 ### Added
