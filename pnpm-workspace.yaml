@@ -7,6 +7,8 @@ allowBuilds:
 # Security pins for transitive dependencies with no direct upgrade path.
 # Re-check and remove each entry once its parent package ships a patched range.
 overrides:
+  # dev and prod (@babel/core pins ^6)
+  'semver@>=6 <7': '>=6.3.2 <7'
   js-yaml: '>=4.3.2'
   seroval: '>=1.6.11 <1.7'
   source-map-js: '>=1.2.2'
