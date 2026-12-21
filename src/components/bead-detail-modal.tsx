@@ -887,474 +887,485 @@ export function BeadDetailModal({
       >
         <DialogContent
           data-bead-detail=""
-          className="grid max-h-[86vh] w-[94vw] max-w-3xl grid-cols-1 gap-0 overflow-y-auto rounded-[14px] bg-background p-0 shadow-pop sm:max-w-3xl lg:max-w-[1080px] lg:grid-cols-[minmax(0,1fr)_268px] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden"
+          className="grid max-h-[86vh] w-[94vw] max-w-3xl grid-cols-1 grid-rows-[minmax(0,1fr)] gap-0 overflow-hidden rounded-[14px] bg-background p-0 shadow-pop *:data-[slot=dialog-close]:bg-background sm:max-w-3xl lg:max-w-[1080px] lg:grid-cols-[minmax(0,1fr)_268px]"
         >
-          {bead ? (
-            <>
-              <div className="flex min-w-0 flex-col lg:min-h-0">
-                <DialogHeader className="space-y-0 border-b border-border bg-canvas px-[22px] pt-4 pb-3.5 text-left">
-                  <div className="flex flex-wrap items-center gap-1.5 pr-16">
-                    <span className="font-mono text-xs text-muted-foreground">
-                      {bead.id}
-                    </span>
-                    {isEpic(bead) ? (
-                      <span className="inline-flex items-center gap-1 rounded-[4px] bg-primary/30 px-1.5 py-px text-badge font-semibold tracking-[0.06em] text-primary-text uppercase ring-1 ring-inset ring-ring/45">
-                        <Layers className="size-3" aria-hidden="true" />
-                        Epic
+          {/* Below lg this wrapper scrolls, so the close button stays in view. */}
+          <div className="min-h-0 overflow-y-auto lg:contents">
+            {bead ? (
+              <>
+                <div className="flex min-w-0 flex-col lg:min-h-0">
+                  <DialogHeader className="space-y-0 border-b border-border bg-canvas px-[22px] pt-4 pb-3.5 text-left">
+                    <div className="flex flex-wrap items-center gap-1.5 pr-16">
+                      <span className="font-mono text-xs text-muted-foreground">
+                        {bead.id}
                       </span>
-                    ) : (
-                      <span className="rounded-[4px] bg-white/7 px-1.5 py-px text-badge font-semibold tracking-[0.06em] text-muted-foreground uppercase">
-                        {bead.issue_type}
-                      </span>
-                    )}
-                    <span
-                      className={cn(
-                        'rounded-[4px] px-1 py-px font-mono text-badge font-semibold tabular-nums ring-1 ring-inset ring-current',
-                        PRIORITY_TEXT_CLASS[
-                          Math.max(0, Math.min(4, bead.priority))
-                        ],
+                      {isEpic(bead) ? (
+                        <span className="inline-flex items-center gap-1 rounded-[4px] bg-primary/30 px-1.5 py-px text-badge font-semibold tracking-[0.06em] text-primary-text uppercase ring-1 ring-inset ring-ring/45">
+                          <Layers className="size-3" aria-hidden="true" />
+                          Epic
+                        </span>
+                      ) : (
+                        <span className="rounded-[4px] bg-white/7 px-1.5 py-px text-badge font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+                          {bead.issue_type}
+                        </span>
                       )}
-                    >
-                      P{Math.max(0, Math.min(4, bead.priority))}
-                    </span>
-                    {mapStatus(bead).badge ? (
                       <span
                         className={cn(
-                          'rounded-[4px] px-1.5 py-px text-badge font-semibold tracking-[0.06em] uppercase',
-                          BADGE_TONE[mapStatus(bead).badge!.tone],
+                          'rounded-[4px] px-1 py-px font-mono text-badge font-semibold tabular-nums ring-1 ring-inset ring-current',
+                          PRIORITY_TEXT_CLASS[
+                            Math.max(0, Math.min(4, bead.priority))
+                          ],
                         )}
                       >
-                        {mapStatus(bead).badge!.label}
+                        P{Math.max(0, Math.min(4, bead.priority))}
                       </span>
-                    ) : null}
-
-                    <div className="ml-auto flex shrink-0 items-center gap-1.5">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          setEditField(undefined)
-                          setEditOpen(true)
-                        }}
-                      >
-                        <Pencil className="size-3.5" aria-hidden="true" />
-                        Edit
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setDeleteOpen(true)}
-                      >
-                        <Trash2 className="size-3.5" aria-hidden="true" />
-                        Delete
-                      </Button>
-                    </div>
-                  </div>
-
-                  <DialogTitle className="mt-2.5 text-title leading-[1.28] font-semibold tracking-[-0.015em] text-balance">
-                    {bead.title}
-                  </DialogTitle>
-                  <DialogDescription className="sr-only">
-                    Bead details for {bead.id}
-                  </DialogDescription>
-
-                  {parentBead ? (
-                    <Button
-                      variant="link"
-                      onClick={() => onOpenBead(parentBead)}
-                      className="mt-2 h-auto w-fit max-w-full gap-1.5 p-0 text-xs text-muted-foreground"
-                    >
-                      <CornerUpLeft
-                        className="size-3 shrink-0"
-                        aria-hidden="true"
-                      />
-                      {isEpic(parentBead) ? 'Epic' : 'Parent'}:{' '}
-                      <span className="font-mono">{parentBead.id}</span>
-                      <span className="truncate">{parentBead.title}</span>
-                    </Button>
-                  ) : null}
-                </DialogHeader>
-
-                <div className="px-[22px] py-[22px] lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
-                  <div className="flex flex-col gap-[26px]">
-                    {isEpic(bead) || childBeads.length > 0 ? (
-                      <section>
-                        <SectionHeader
-                          icon={ListTree}
-                          label="Subtasks"
-                          trailing={`${doneChildren}/${childBeads.length} completed`}
-                          actions={
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="h-6 gap-1 px-1.5 text-badge"
-                              onClick={() => setSubtaskOpen(true)}
-                            >
-                              <Plus className="size-3" aria-hidden="true" />
-                              Subtask
-                            </Button>
-                          }
-                        />
-                        {childBeads.length === 0 ? (
-                          <p className="text-xs text-muted-foreground/70">
-                            No subtasks.
-                          </p>
-                        ) : (
-                          <LinkedBeadList
-                            items={childBeads.map((child) => ({
-                              id: child.id,
-                            }))}
-                            resolveBead={resolveBead}
-                            onOpenBead={onOpenBead}
-                          />
-                        )}
-                      </section>
-                    ) : null}
-
-                    <section>
-                      <RelationsEditor
-                        project={project}
-                        bead={bead}
-                        groups={{ blockedBy, blocks: blocking, related }}
-                        onOpenBead={onOpenBead}
-                      />
-                    </section>
-
-                    {beadKnowledge.length > 0 ? (
-                      <section>
-                        <SectionHeader
-                          icon={BookOpen}
-                          label="Knowledge recorded here"
-                          trailing={beadKnowledge.length}
-                        />
-                        <div className="flex flex-col gap-1.5">
-                          {beadKnowledge.map((entry) => (
-                            <InteractiveRow
-                              key={entry.id}
-                              size="cozy"
-                              onClick={() => onOpenKnowledge(entry.id)}
-                            >
-                              <span
-                                className={cn(
-                                  'w-0.5 shrink-0 self-stretch rounded-full',
-                                  K_DOT_CLASS[entry.type],
-                                )}
-                                aria-hidden="true"
-                              />
-                              <div className="min-w-0 flex-1">
-                                <div className="flex items-center gap-1.5">
-                                  <span
-                                    className={cn(
-                                      'inline-flex items-center gap-[5px] rounded-[4px] px-1.5 py-0.5 font-mono text-badge font-semibold tracking-[0.08em] uppercase',
-                                      K_BG_CLASS[entry.type],
-                                      K_TEXT_CLASS[entry.type],
-                                    )}
-                                  >
-                                    <span
-                                      className={cn(
-                                        'size-[5px] shrink-0 rounded-full',
-                                        K_DOT_CLASS[entry.type],
-                                      )}
-                                      aria-hidden="true"
-                                    />
-                                    {KNOWLEDGE_TYPE_LABEL[entry.type]}
-                                  </span>
-                                  <span className="ml-auto font-mono text-badge text-faint">
-                                    {relativeDate(entry.created_at)}
-                                  </span>
-                                </div>
-                                <p className="mt-1.5 line-clamp-2 text-body leading-[1.58] text-foreground/90">
-                                  {entry.content}
-                                </p>
-                              </div>
-                            </InteractiveRow>
-                          ))}
-                        </div>
-                      </section>
-                    ) : null}
-
-                    <section>
-                      <SectionHeader icon={AlignLeft} label="Description" />
-                      {detailQuery.isLoading && !description ? (
-                        <div className="flex flex-col gap-2">
-                          <Skeleton className="h-3 w-full" />
-                          <Skeleton className="h-3 w-5/6" />
-                          <Skeleton className="h-3 w-2/3" />
-                        </div>
-                      ) : description ? (
-                        <div className="prose prose-invert prose-sm max-w-none prose-headings:scroll-mt-4 prose-pre:bg-muted prose-pre:text-xs">
-                          <Markdown>{description}</Markdown>
-                        </div>
-                      ) : (
-                        <p className="text-xs text-muted-foreground/70">
-                          No description.
-                        </p>
-                      )}
-                    </section>
-
-                    {acceptance ? (
-                      <section>
-                        <SectionHeader
-                          icon={CircleCheck}
-                          label="Acceptance criteria"
-                        />
-                        <div className="prose prose-invert prose-sm max-w-none">
-                          <Markdown>{acceptance}</Markdown>
-                        </div>
-                      </section>
-                    ) : null}
-
-                    <section>
-                      <SectionHeader
-                        icon={MessageSquare}
-                        label="Comments"
-                        trailing={
-                          comments.length > 0 ? comments.length : undefined
-                        }
-                      />
-                      {detailQuery.isLoading ? (
-                        <Skeleton className="h-12 w-full" />
-                      ) : comments.length === 0 ? (
-                        <p className="text-xs text-muted-foreground/70">
-                          No comments yet.
-                        </p>
-                      ) : (
-                        <ul className="flex flex-col gap-2">
-                          {comments.map((c) => (
-                            <li
-                              key={c.id}
-                              className="rounded-[9px] bg-canvas px-3 py-2.5 ring-1 ring-inset ring-border"
-                            >
-                              <div className="flex items-center gap-2 text-xs text-faint">
-                                <span className="font-medium text-foreground/90">
-                                  {c.author ?? 'Anonymous'}
-                                </span>
-                                {c.created_at ? (
-                                  <span>· {relativeDate(c.created_at)}</span>
-                                ) : null}
-                              </div>
-                              <p className="mt-1.5 text-body whitespace-pre-wrap">
-                                {c.text}
-                              </p>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-
-                      <div className="mt-3 flex flex-col gap-2">
-                        <Textarea
-                          name="comment"
-                          value={comment}
-                          onChange={(e) => setComment(e.target.value)}
-                          placeholder="Add a comment..."
-                          className="min-h-20 resize-none"
-                        />
-                        <Button
-                          size="sm"
-                          className="w-fit self-end"
-                          disabled={
-                            !comment.trim() || commentMutation.isPending
-                          }
-                          onClick={() => commentMutation.mutate(comment.trim())}
-                        >
-                          {commentMutation.isPending ? (
-                            <Loader2
-                              className="size-3.5 animate-spin"
-                              aria-hidden="true"
-                            />
-                          ) : null}
-                          Comment
-                        </Button>
-                      </div>
-                    </section>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-col border-t border-border bg-sidebar p-[18px] lg:min-h-0 lg:overflow-y-auto lg:border-t-0 lg:border-l">
-                <MetaField label="Status">
-                  <Select
-                    open={statusOpen}
-                    onOpenChange={setStatusOpen}
-                    value={statusBadge ? bead.status : column}
-                    onValueChange={(v) => {
-                      if (v === bead.status && statusBadge) return
-                      // Closing asks for a reason and handles bd's close policy.
-                      if (v === 'closed') setCloseOpen(true)
-                      else statusMutation.mutate(v as BeadColumn)
-                    }}
-                  >
-                    <SelectTrigger
-                      size="sm"
-                      className="h-[30px] w-full rounded-[7px]"
-                      aria-label="Change status"
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {statusBadge ? (
-                        // Deferred, hooked, pinned and custom statuses have no
-                        // column of their own: show the real one as current.
-                        <SelectItem value={bead.status}>
-                          <span
-                            className={cn(
-                              'size-1.5 rounded-full',
-                              DOT_CLASS[column],
-                            )}
-                            aria-hidden="true"
-                          />
-                          {statusBadge.label}
-                        </SelectItem>
-                      ) : null}
-                      {COLUMNS.map((c) => (
-                        <SelectItem key={c.key} value={c.key}>
-                          <span
-                            className={cn(
-                              'size-1.5 rounded-full',
-                              DOT_CLASS[c.key],
-                            )}
-                            aria-hidden="true"
-                          />
-                          {COLUMN_LABEL[c.key]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {statusMutation.isPending ? (
-                    <Loader2
-                      className="size-3.5 animate-spin text-muted-foreground"
-                      aria-hidden="true"
-                    />
-                  ) : null}
-                </MetaField>
-
-                <MetaField label="Assignee">
-                  {bead.assignee ? (
-                    <>
-                      <Avatar size="sm" className="size-[19px] bg-white/9">
-                        <AvatarFallback className="bg-transparent text-badge font-semibold text-foreground">
-                          {initials(bead.assignee)}
-                        </AvatarFallback>
-                      </Avatar>
-                      {bead.assignee}
-                    </>
-                  ) : (
-                    <span className="text-faint">Unassigned</span>
-                  )}
-                </MetaField>
-
-                <MetaField label="Priority">
-                  {(() => {
-                    const p = Math.max(0, Math.min(4, bead.priority))
-                    return (
-                      <>
+                      {mapStatus(bead).badge ? (
                         <span
                           className={cn(
-                            'rounded-[4px] px-1 py-px font-mono text-badge font-semibold tabular-nums ring-1 ring-inset ring-current',
-                            PRIORITY_TEXT_CLASS[p],
+                            'rounded-[4px] px-1.5 py-px text-badge font-semibold tracking-[0.06em] uppercase',
+                            BADGE_TONE[mapStatus(bead).badge!.tone],
                           )}
                         >
-                          P{p}
+                          {mapStatus(bead).badge!.label}
                         </span>
-                        <span className="text-muted-foreground">
-                          {PRIORITY_WORD[p]}
-                        </span>
-                      </>
-                    )
-                  })()}
-                </MetaField>
+                      ) : null}
 
-                <MetaField label="Type">
-                  <span className="font-mono text-body">{bead.issue_type}</span>
-                </MetaField>
-                <MetaField label="Due date">
-                  <DueDatePicker
-                    project={project}
-                    bead={bead}
-                    openRequest={dueRequest}
-                  />
-                </MetaField>
-
-                <MetaField label="Estimate">
-                  <EstimateInput key={bead.id} project={project} bead={bead} />
-                </MetaField>
-
-                <MetaField label="Snooze">
-                  <SnoozeMenu project={project} bead={bead} />
-                </MetaField>
-
-                <MetaField label="Labels">
-                  {bead.labels && bead.labels.length > 0 ? (
-                    <span className="flex flex-wrap gap-1.5">
-                      {bead.labels.map((label) => (
-                        <span
-                          key={label}
-                          className="max-w-[92px] truncate rounded-[4px] px-[5px] text-badge leading-[1.6] text-muted-foreground ring-1 ring-inset ring-border-strong"
+                      <div className="ml-auto flex shrink-0 items-center gap-1.5">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setEditField(undefined)
+                            setEditOpen(true)
+                          }}
                         >
-                          {label}
-                        </span>
-                      ))}
+                          <Pencil className="size-3.5" aria-hidden="true" />
+                          Edit
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setDeleteOpen(true)}
+                        >
+                          <Trash2 className="size-3.5" aria-hidden="true" />
+                          Delete
+                        </Button>
+                      </div>
+                    </div>
+
+                    <DialogTitle className="mt-2.5 text-title leading-[1.28] font-semibold tracking-[-0.015em] text-balance">
+                      {bead.title}
+                    </DialogTitle>
+                    <DialogDescription className="sr-only">
+                      Bead details for {bead.id}
+                    </DialogDescription>
+
+                    {parentBead ? (
+                      <Button
+                        variant="link"
+                        onClick={() => onOpenBead(parentBead)}
+                        className="mt-2 h-auto w-fit max-w-full gap-1.5 p-0 text-xs text-muted-foreground"
+                      >
+                        <CornerUpLeft
+                          className="size-3 shrink-0"
+                          aria-hidden="true"
+                        />
+                        {isEpic(parentBead) ? 'Epic' : 'Parent'}:{' '}
+                        <span className="font-mono">{parentBead.id}</span>
+                        <span className="truncate">{parentBead.title}</span>
+                      </Button>
+                    ) : null}
+                  </DialogHeader>
+
+                  <div className="px-[22px] py-[22px] lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+                    <div className="flex flex-col gap-[26px]">
+                      {isEpic(bead) || childBeads.length > 0 ? (
+                        <section>
+                          <SectionHeader
+                            icon={ListTree}
+                            label="Subtasks"
+                            trailing={`${doneChildren}/${childBeads.length} completed`}
+                            actions={
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-6 gap-1 px-1.5 text-badge"
+                                onClick={() => setSubtaskOpen(true)}
+                              >
+                                <Plus className="size-3" aria-hidden="true" />
+                                Subtask
+                              </Button>
+                            }
+                          />
+                          {childBeads.length === 0 ? (
+                            <p className="text-xs text-muted-foreground/70">
+                              No subtasks.
+                            </p>
+                          ) : (
+                            <LinkedBeadList
+                              items={childBeads.map((child) => ({
+                                id: child.id,
+                              }))}
+                              resolveBead={resolveBead}
+                              onOpenBead={onOpenBead}
+                            />
+                          )}
+                        </section>
+                      ) : null}
+
+                      <section>
+                        <RelationsEditor
+                          project={project}
+                          bead={bead}
+                          groups={{ blockedBy, blocks: blocking, related }}
+                          onOpenBead={onOpenBead}
+                        />
+                      </section>
+
+                      {beadKnowledge.length > 0 ? (
+                        <section>
+                          <SectionHeader
+                            icon={BookOpen}
+                            label="Knowledge recorded here"
+                            trailing={beadKnowledge.length}
+                          />
+                          <div className="flex flex-col gap-1.5">
+                            {beadKnowledge.map((entry) => (
+                              <InteractiveRow
+                                key={entry.id}
+                                size="cozy"
+                                onClick={() => onOpenKnowledge(entry.id)}
+                              >
+                                <span
+                                  className={cn(
+                                    'w-0.5 shrink-0 self-stretch rounded-full',
+                                    K_DOT_CLASS[entry.type],
+                                  )}
+                                  aria-hidden="true"
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center gap-1.5">
+                                    <span
+                                      className={cn(
+                                        'inline-flex items-center gap-[5px] rounded-[4px] px-1.5 py-0.5 font-mono text-badge font-semibold tracking-[0.08em] uppercase',
+                                        K_BG_CLASS[entry.type],
+                                        K_TEXT_CLASS[entry.type],
+                                      )}
+                                    >
+                                      <span
+                                        className={cn(
+                                          'size-[5px] shrink-0 rounded-full',
+                                          K_DOT_CLASS[entry.type],
+                                        )}
+                                        aria-hidden="true"
+                                      />
+                                      {KNOWLEDGE_TYPE_LABEL[entry.type]}
+                                    </span>
+                                    <span className="ml-auto font-mono text-badge text-faint">
+                                      {relativeDate(entry.created_at)}
+                                    </span>
+                                  </div>
+                                  <p className="mt-1.5 line-clamp-2 text-body leading-[1.58] text-foreground/90">
+                                    {entry.content}
+                                  </p>
+                                </div>
+                              </InteractiveRow>
+                            ))}
+                          </div>
+                        </section>
+                      ) : null}
+
+                      <section>
+                        <SectionHeader icon={AlignLeft} label="Description" />
+                        {detailQuery.isLoading && !description ? (
+                          <div className="flex flex-col gap-2">
+                            <Skeleton className="h-3 w-full" />
+                            <Skeleton className="h-3 w-5/6" />
+                            <Skeleton className="h-3 w-2/3" />
+                          </div>
+                        ) : description ? (
+                          <div className="prose prose-invert prose-sm max-w-none prose-headings:scroll-mt-4 prose-pre:bg-muted prose-pre:text-xs">
+                            <Markdown>{description}</Markdown>
+                          </div>
+                        ) : (
+                          <p className="text-xs text-muted-foreground/70">
+                            No description.
+                          </p>
+                        )}
+                      </section>
+
+                      {acceptance ? (
+                        <section>
+                          <SectionHeader
+                            icon={CircleCheck}
+                            label="Acceptance criteria"
+                          />
+                          <div className="prose prose-invert prose-sm max-w-none">
+                            <Markdown>{acceptance}</Markdown>
+                          </div>
+                        </section>
+                      ) : null}
+
+                      <section>
+                        <SectionHeader
+                          icon={MessageSquare}
+                          label="Comments"
+                          trailing={
+                            comments.length > 0 ? comments.length : undefined
+                          }
+                        />
+                        {detailQuery.isLoading ? (
+                          <Skeleton className="h-12 w-full" />
+                        ) : comments.length === 0 ? (
+                          <p className="text-xs text-muted-foreground/70">
+                            No comments yet.
+                          </p>
+                        ) : (
+                          <ul className="flex flex-col gap-2">
+                            {comments.map((c) => (
+                              <li
+                                key={c.id}
+                                className="rounded-[9px] bg-canvas px-3 py-2.5 ring-1 ring-inset ring-border"
+                              >
+                                <div className="flex items-center gap-2 text-xs text-faint">
+                                  <span className="font-medium text-foreground/90">
+                                    {c.author ?? 'Anonymous'}
+                                  </span>
+                                  {c.created_at ? (
+                                    <span>· {relativeDate(c.created_at)}</span>
+                                  ) : null}
+                                </div>
+                                <p className="mt-1.5 text-body whitespace-pre-wrap">
+                                  {c.text}
+                                </p>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+
+                        <div className="mt-3 flex flex-col gap-2">
+                          <Textarea
+                            name="comment"
+                            value={comment}
+                            onChange={(e) => setComment(e.target.value)}
+                            placeholder="Add a comment..."
+                            className="min-h-20 resize-none"
+                          />
+                          <Button
+                            size="sm"
+                            className="w-fit self-end"
+                            disabled={
+                              !comment.trim() || commentMutation.isPending
+                            }
+                            onClick={() =>
+                              commentMutation.mutate(comment.trim())
+                            }
+                          >
+                            {commentMutation.isPending ? (
+                              <Loader2
+                                className="size-3.5 animate-spin"
+                                aria-hidden="true"
+                              />
+                            ) : null}
+                            Comment
+                          </Button>
+                        </div>
+                      </section>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col border-t border-border bg-sidebar p-[18px] lg:min-h-0 lg:overflow-y-auto lg:border-t-0 lg:border-l">
+                  <MetaField label="Status">
+                    <Select
+                      open={statusOpen}
+                      onOpenChange={setStatusOpen}
+                      value={statusBadge ? bead.status : column}
+                      onValueChange={(v) => {
+                        if (v === bead.status && statusBadge) return
+                        // Closing asks for a reason and handles bd's close policy.
+                        if (v === 'closed') setCloseOpen(true)
+                        else statusMutation.mutate(v as BeadColumn)
+                      }}
+                    >
+                      <SelectTrigger
+                        size="sm"
+                        className="h-[30px] w-full rounded-[7px]"
+                        aria-label="Change status"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {statusBadge ? (
+                          // Deferred, hooked, pinned and custom statuses have no
+                          // column of their own: show the real one as current.
+                          <SelectItem value={bead.status}>
+                            <span
+                              className={cn(
+                                'size-1.5 rounded-full',
+                                DOT_CLASS[column],
+                              )}
+                              aria-hidden="true"
+                            />
+                            {statusBadge.label}
+                          </SelectItem>
+                        ) : null}
+                        {COLUMNS.map((c) => (
+                          <SelectItem key={c.key} value={c.key}>
+                            <span
+                              className={cn(
+                                'size-1.5 rounded-full',
+                                DOT_CLASS[c.key],
+                              )}
+                              aria-hidden="true"
+                            />
+                            {COLUMN_LABEL[c.key]}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {statusMutation.isPending ? (
+                      <Loader2
+                        className="size-3.5 animate-spin text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                    ) : null}
+                  </MetaField>
+
+                  <MetaField label="Assignee">
+                    {bead.assignee ? (
+                      <>
+                        <Avatar size="sm" className="size-[19px] bg-white/9">
+                          <AvatarFallback className="bg-transparent text-badge font-semibold text-foreground">
+                            {initials(bead.assignee)}
+                          </AvatarFallback>
+                        </Avatar>
+                        {bead.assignee}
+                      </>
+                    ) : (
+                      <span className="text-faint">Unassigned</span>
+                    )}
+                  </MetaField>
+
+                  <MetaField label="Priority">
+                    {(() => {
+                      const p = Math.max(0, Math.min(4, bead.priority))
+                      return (
+                        <>
+                          <span
+                            className={cn(
+                              'rounded-[4px] px-1 py-px font-mono text-badge font-semibold tabular-nums ring-1 ring-inset ring-current',
+                              PRIORITY_TEXT_CLASS[p],
+                            )}
+                          >
+                            P{p}
+                          </span>
+                          <span className="text-muted-foreground">
+                            {PRIORITY_WORD[p]}
+                          </span>
+                        </>
+                      )
+                    })()}
+                  </MetaField>
+
+                  <MetaField label="Type">
+                    <span className="font-mono text-body">
+                      {bead.issue_type}
                     </span>
-                  ) : (
-                    <span className="text-faint">None</span>
-                  )}
-                </MetaField>
+                  </MetaField>
+                  <MetaField label="Due date">
+                    <DueDatePicker
+                      project={project}
+                      bead={bead}
+                      openRequest={dueRequest}
+                    />
+                  </MetaField>
 
-                <hr className="my-4 border-border" />
+                  <MetaField label="Estimate">
+                    <EstimateInput
+                      key={bead.id}
+                      project={project}
+                      bead={bead}
+                    />
+                  </MetaField>
 
-                <MetaField label="Updated">
-                  <span className="font-mono text-body text-muted-foreground">
-                    {relativeDate(bead.updated_at)}
+                  <MetaField label="Snooze">
+                    <SnoozeMenu project={project} bead={bead} />
+                  </MetaField>
+
+                  <MetaField label="Labels">
+                    {bead.labels && bead.labels.length > 0 ? (
+                      <span className="flex flex-wrap gap-1.5">
+                        {bead.labels.map((label) => (
+                          <span
+                            key={label}
+                            className="max-w-[92px] truncate rounded-[4px] px-[5px] text-badge leading-[1.6] text-muted-foreground ring-1 ring-inset ring-border-strong"
+                          >
+                            {label}
+                          </span>
+                        ))}
+                      </span>
+                    ) : (
+                      <span className="text-faint">None</span>
+                    )}
+                  </MetaField>
+
+                  <hr className="my-4 border-border" />
+
+                  <MetaField label="Updated">
+                    <span className="font-mono text-body text-muted-foreground">
+                      {relativeDate(bead.updated_at)}
+                    </span>
+                  </MetaField>
+
+                  <MetaField label="Edges">
+                    <span className="flex items-center gap-3 text-body text-muted-foreground">
+                      <span
+                        className="inline-flex items-center gap-1"
+                        title={`${blockedBy.length} blocked by`}
+                      >
+                        <Ban className="size-3" aria-hidden="true" />
+                        {blockedBy.length}
+                      </span>
+                      <span
+                        className="inline-flex items-center gap-1"
+                        title={`${blocking.length} blocking`}
+                      >
+                        <Waypoints className="size-3" aria-hidden="true" />
+                        {blocking.length}
+                      </span>
+                      <span
+                        className="inline-flex items-center gap-1"
+                        title={`${related.length} related`}
+                      >
+                        <Link2 className="size-3" aria-hidden="true" />
+                        {related.length}
+                      </span>
+                    </span>
+                  </MetaField>
+
+                  <hr className="my-4 border-border" />
+
+                  <span className="mb-[7px] block font-mono text-badge font-medium tracking-[0.09em] text-faint uppercase">
+                    bd command
                   </span>
-                </MetaField>
-
-                <MetaField label="Edges">
-                  <span className="flex items-center gap-3 text-body text-muted-foreground">
-                    <span
-                      className="inline-flex items-center gap-1"
-                      title={`${blockedBy.length} blocked by`}
-                    >
-                      <Ban className="size-3" aria-hidden="true" />
-                      {blockedBy.length}
-                    </span>
-                    <span
-                      className="inline-flex items-center gap-1"
-                      title={`${blocking.length} blocking`}
-                    >
-                      <Waypoints className="size-3" aria-hidden="true" />
-                      {blocking.length}
-                    </span>
-                    <span
-                      className="inline-flex items-center gap-1"
-                      title={`${related.length} related`}
-                    >
-                      <Link2 className="size-3" aria-hidden="true" />
-                      {related.length}
-                    </span>
-                  </span>
-                </MetaField>
-
-                <hr className="my-4 border-border" />
-
-                <span className="mb-[7px] block font-mono text-badge font-medium tracking-[0.09em] text-faint uppercase">
-                  bd command
-                </span>
-                <p className="rounded-[7px] bg-black/35 px-[11px] py-[9px] font-mono text-xs leading-[1.55] text-muted-foreground ring-1 ring-inset ring-border">
-                  bd show {bead.id} --json
-                </p>
-              </div>
-            </>
-          ) : (
-            <>
-              <DialogTitle className="sr-only">Loading bead</DialogTitle>
-              <div className="flex h-48 items-center justify-center">
-                <Loader2
-                  className="size-5 animate-spin text-muted-foreground"
-                  aria-hidden="true"
-                />
-              </div>
-            </>
-          )}
+                  <p className="rounded-[7px] bg-black/35 px-[11px] py-[9px] font-mono text-xs leading-[1.55] text-muted-foreground ring-1 ring-inset ring-border">
+                    bd show {bead.id} --json
+                  </p>
+                </div>
+              </>
+            ) : (
+              <>
+                <DialogTitle className="sr-only">Loading bead</DialogTitle>
+                <div className="flex h-48 items-center justify-center">
+                  <Loader2
+                    className="size-5 animate-spin text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                </div>
+              </>
+            )}
+          </div>
         </DialogContent>
       </Dialog>
 

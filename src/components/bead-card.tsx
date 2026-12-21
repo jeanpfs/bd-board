@@ -187,7 +187,7 @@ export function BeadCard({
           {...attributes}
           {...listeners}
           aria-label="Drag bead"
-          className="absolute top-1.5 right-1.5 z-10 size-auto cursor-grab touch-none p-0.5 text-muted-foreground/30 opacity-0 group-hover/card:opacity-100 hover:bg-transparent hover:text-muted-foreground active:cursor-grabbing"
+          className="absolute top-1.5 right-1.5 z-10 size-auto max-md:hidden cursor-grab touch-none p-0.5 text-muted-foreground/30 opacity-0 group-hover/card:opacity-100 hover:bg-transparent hover:text-muted-foreground active:cursor-grabbing"
         >
           <GripVertical className="size-3.5" aria-hidden="true" />
         </Button>
