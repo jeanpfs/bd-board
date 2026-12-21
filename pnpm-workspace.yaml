@@ -13,16 +13,34 @@ overrides:
   seroval: '>=1.6.11 <1.7'
   source-map-js: '>=1.2.2'
   # dev-only (wdio -> @puppeteer/browsers -> proxy-agent -> pac-proxy-agent -> get-uri)
-  basic-ftp: '>=6.2.1'
+  basic-ftp: '>=6.2.4'
   # dev-only (eslint -> minimatch)
   'brace-expansion@>=5 <6': '>=5.0.12 <6'
   # dev-only (wdio e2e: mocha 10 pins ^6)
-  serialize-javascript: '>=7.0.5'
+  serialize-javascript: '>=7.1.3'
   smol-toml: '>=1.8.1'
   # dev-only (wdio/shadcn)
-  'undici@>=6 <7': '>=6.28.1 <7'
-  'undici@>=7 <8': '>=7.29.1 <8'
+  'undici@>=6 <7': '>=6.29.1 <7'
+  'undici@>=7 <8': '>=7.30.1 <8'
+  'undici@>=8 <9': '>=8.12.2 <9'
   # dev-only (@tailwindcss/typography pins 6.0.10 exactly)
   postcss-selector-parser: '>=7.1.6'
   # prod (@tanstack/router-generator pins zod 4.6.4)
   'zod@>=4 <5': '>=4.6.6 <5'
+  # dev-only, same major
+  'cross-spawn@>=7 <8': '>=7.1.1 <8'
+  'body-parser@>=2 <3': '>=2.4.0 <3'
+  'systeminformation@>=5 <6': '>=5.33.16 <6'
+  'ws@>=8 <9': '>=8.23.0 <9'
+  'fast-uri@>=3 <4': '>=3.1.9 <4'
+  'hono@>=4 <5': '>=4.13.16 <5'
+  '@hono/node-server@>=2 <3': '>=2.1.6 <3'
+  'qs@>=6 <7': '>=6.16.1 <7'
+  'semver@>=7 <8': '>=7.8.6 <8'
+  # dev-only: 4.20.4 is the first release here that accepts minimatch 11
+  'eslint-plugin-import-x@>=4 <5': '>=4.20.4 <5'
+  # dev-only, forced across a major because no patched release exists in the parent's range
+  'parse5@>=7 <8.1.1': '>=8.1.1 <9'
+  css-what: '>=8.1.0 <9'
+  'glob@>=10 <11': '>=14.0.9 <15'
+  'minimatch@>=7 <11.0.8': '>=11.0.8 <12'
